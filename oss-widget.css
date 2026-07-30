@@ -1,0 +1,298 @@
+/* ==========================================================================
+   oss-contributions-widget
+   --------------------------------------------------------------------------
+   Drop-in styles for the GitHub open-source contributions widget.
+
+   Everything lives under the `.oss-widget` root class so it never collides
+   with your site's styles. All colors, fonts, spacing, and radii are driven
+   by CSS custom properties (the `--oss-*` variables below), so you can theme
+   the widget to match any website WITHOUT editing this file:
+
+     .oss-widget {
+         --oss-accent: #2563eb;   / * your brand color              * /
+         --oss-font:   inherit;   / * inherit your site's body font * /
+         --oss-add:    #16a34a;
+         --oss-del:    #dc2626;
+     }
+
+   The widget inherits `color` and `font-family` from its container by
+   default, so in many cases it already blends in with zero overrides.
+
+   Dark mode: handled automatically via `prefers-color-scheme`. You can also
+   force a theme by adding `.oss-dark` or `.oss-light` to the `.oss-widget`
+   element (see the demo in index.html).
+   ========================================================================== */
+
+.oss-widget {
+    /* --- Theme tokens: override any of these to re-skin the widget --- */
+    --oss-font: inherit;
+    --oss-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+    --oss-fg: inherit;          /* main text            */
+    --oss-muted: #999;          /* dates, labels        */
+    --oss-repo: #888;           /* repo slug            */
+    --oss-border: #ccc;         /* control borders      */
+    --oss-row-border: #e6e6e6;  /* row divider          */
+    --oss-hover-bg: #f6f6f6;    /* row hover background  */
+
+    --oss-accent: #000;         /* active filter / hover accent */
+    --oss-accent-fg: #fff;      /* text on the accent           */
+
+    --oss-merged: #8250df;      /* merged icon */
+    --oss-open: #1a7f37;        /* open icon   */
+    --oss-closed: #cf222e;      /* closed icon */
+    --oss-add: #1a7f37;         /* +additions  */
+    --oss-del: #cf222e;         /* -deletions  */
+
+    --oss-badge-bg: #eee;       /* PR-count badge background */
+    --oss-badge-fg: #666;       /* PR-count badge text       */
+
+    --oss-radius: 6px;
+
+    font-family: var(--oss-font);
+    color: var(--oss-fg);
+}
+
+/* ---- Toolbar: state filters + sort dropdown ---- */
+.oss-widget .oss-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 6px;
+}
+.oss-widget .oss-filters {
+    display: inline-flex;
+    gap: 2px;
+    border: 1px solid var(--oss-border);
+    border-radius: var(--oss-radius);
+    padding: 2px;
+}
+.oss-widget .oss-filter {
+    font-family: inherit;
+    font-size: 0.85em;
+    background: none;
+    color: var(--oss-muted);
+    border: none;
+    border-radius: 4px;
+    padding: 3px 11px;
+    cursor: pointer;
+}
+.oss-widget .oss-filter:hover {
+    color: var(--oss-accent);
+}
+.oss-widget .oss-filter.active {
+    background: var(--oss-accent);
+    color: var(--oss-accent-fg);
+}
+.oss-widget .oss-count {
+    font-size: 0.82em;
+    opacity: 0.7;
+    margin-left: 5px;
+}
+
+/* ---- Sort dropdown ---- */
+.oss-widget .oss-sort-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+.oss-widget .oss-sort-label {
+    font-family: var(--oss-mono);
+    font-size: 0.72em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--oss-muted);
+}
+.oss-widget .oss-sort {
+    font-family: inherit;
+    font-size: 0.85em;
+    color: var(--oss-muted);
+    background: none;
+    border: 1px solid var(--oss-border);
+    border-radius: var(--oss-radius);
+    padding: 3px 8px;
+    cursor: pointer;
+}
+.oss-widget .oss-sort:hover {
+    color: var(--oss-accent);
+    border-color: var(--oss-muted);
+}
+
+/* ---- PR list ---- */
+.oss-widget .oss-list {
+    display: flex;
+    flex-direction: column;
+    margin: 4px 0;
+}
+.oss-widget .oss-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--oss-row-border);
+    text-decoration: none;
+    color: inherit;
+}
+.oss-widget .oss-row:hover {
+    background: var(--oss-hover-bg);
+}
+.oss-widget .oss-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    position: relative;
+    top: 2px;
+}
+.oss-widget .oss-icon.merged { color: var(--oss-merged); }
+.oss-widget .oss-icon.open { color: var(--oss-open); }
+.oss-widget .oss-icon.closed { color: var(--oss-closed); }
+.oss-widget .oss-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.oss-widget .oss-row:hover .oss-title {
+    text-decoration: underline;
+}
+.oss-widget .oss-repo {
+    font-family: var(--oss-mono);
+    font-size: 0.78em;
+    color: var(--oss-repo);
+    flex-shrink: 0;
+}
+.oss-widget .oss-date {
+    font-family: var(--oss-mono);
+    font-size: 0.78em;
+    color: var(--oss-muted);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Diffstat (+adds / -dels) ---- */
+.oss-widget .oss-diff {
+    display: inline-flex;
+    gap: 6px;
+    font-family: var(--oss-mono);
+    font-size: 0.78em;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+.oss-widget .oss-add { color: var(--oss-add); }
+.oss-widget .oss-del { color: var(--oss-del); }
+
+/* ---- "Show N more" toggle ---- */
+.oss-widget .oss-more {
+    font-family: inherit;
+    font-size: 0.85em;
+    background: none;
+    border: none;
+    color: var(--oss-muted);
+    cursor: pointer;
+    padding: 8px 4px;
+    text-align: left;
+}
+.oss-widget .oss-more:hover { color: var(--oss-accent); }
+
+/* ---- Owner chips: Organizations vs Individuals ---- */
+.oss-widget .oss-orgs {
+    margin-top: 14px;
+}
+.oss-widget .oss-orgs-group + .oss-orgs-group {
+    margin-top: 14px;
+}
+.oss-widget .oss-orgs-label {
+    display: block;
+    font-family: var(--oss-mono);
+    font-size: 0.72em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--oss-muted);
+    margin-bottom: 8px;
+}
+.oss-widget .oss-orgs-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.oss-widget .oss-org-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--oss-border);
+    border-radius: 999px;
+    padding: 3px 11px 3px 4px;
+    font-size: 0.85em;
+    text-decoration: none;
+    color: inherit;
+}
+.oss-widget .oss-org-chip:hover {
+    border-color: var(--oss-accent);
+}
+.oss-widget .oss-org-chip img {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: block;
+}
+.oss-widget .oss-org-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--oss-badge-bg);
+    color: var(--oss-badge-fg);
+    font-size: 0.72em;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Narrow screens: keep rows tidy ---- */
+@media (max-width: 560px) {
+    .oss-widget .oss-repo,
+    .oss-widget .oss-date,
+    .oss-widget .oss-diff { display: none; }
+}
+
+/* ==========================================================================
+   Dark theme
+   Applies automatically under `prefers-color-scheme: dark`, or when you add
+   the `.oss-dark` class to the widget root. `.oss-light` forces light mode
+   regardless of the OS setting.
+   ========================================================================== */
+.oss-widget.oss-dark {
+    --oss-muted: #6a6a6a;
+    --oss-repo: #777;
+    --oss-border: #444;
+    --oss-row-border: #262626;
+    --oss-hover-bg: #1a1a1a;
+    --oss-accent: #ddd;
+    --oss-accent-fg: #121212;
+    --oss-add: #3fb950;
+    --oss-del: #f85149;
+    --oss-badge-bg: #2a2a2a;
+    --oss-badge-fg: #bbb;
+}
+
+@media (prefers-color-scheme: dark) {
+    .oss-widget:not(.oss-light) {
+        --oss-muted: #6a6a6a;
+        --oss-repo: #777;
+        --oss-border: #444;
+        --oss-row-border: #262626;
+        --oss-hover-bg: #1a1a1a;
+        --oss-accent: #ddd;
+        --oss-accent-fg: #121212;
+        --oss-add: #3fb950;
+        --oss-del: #f85149;
+        --oss-badge-bg: #2a2a2a;
+        --oss-badge-fg: #bbb;
+    }
+}
